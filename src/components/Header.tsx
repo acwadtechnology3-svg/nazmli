@@ -7,9 +7,9 @@ const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navItems = [
-    { label: "البرامج", href: "#programs" },
-    { label: "مجالات العمل", href: "#industries" },
-    { label: "الأسعار", href: "#pricing" },
+    { label: "البرامج", href: "#programs", isLink: false },
+    { label: "مجالات العمل", href: "/industries", isLink: true },
+    { label: "الأسعار", href: "#pricing", isLink: false },
   ];
 
   return (
@@ -41,13 +41,23 @@ const Header = () => {
               <Menu className="w-5 h-5" />
             </button>
             {navItems.map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                className="text-foreground font-medium hover:text-accent transition-colors"
-              >
-                {item.label}
-              </a>
+              item.isLink ? (
+                <Link
+                  key={item.label}
+                  to={item.href}
+                  className="text-foreground font-medium hover:text-accent transition-colors"
+                >
+                  {item.label}
+                </Link>
+              ) : (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  className="text-foreground font-medium hover:text-accent transition-colors"
+                >
+                  {item.label}
+                </a>
+              )
             ))}
           </nav>
 
@@ -72,13 +82,23 @@ const Header = () => {
           <div className="md:hidden py-4 border-t border-border animate-fade-in">
             <nav className="flex flex-col gap-4">
               {navItems.map((item) => (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  className="text-foreground font-medium py-2 hover:text-accent transition-colors text-right"
-                >
-                  {item.label}
-                </a>
+                item.isLink ? (
+                  <Link
+                    key={item.label}
+                    to={item.href}
+                    className="text-foreground font-medium py-2 hover:text-accent transition-colors text-right"
+                  >
+                    {item.label}
+                  </Link>
+                ) : (
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    className="text-foreground font-medium py-2 hover:text-accent transition-colors text-right"
+                  >
+                    {item.label}
+                  </a>
+                )
               ))}
               <Link to="/login" className="text-muted-foreground py-2 text-right">
                 تسجيل الدخول
