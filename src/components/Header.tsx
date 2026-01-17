@@ -1,6 +1,7 @@
 import { Globe, Menu, BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
 const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -17,9 +18,11 @@ const Header = () => {
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* CTA Button - Left side for RTL */}
           <div className="flex items-center gap-3">
-            <Button variant="cta" size="lg" className="hidden md:flex">
-              ابدأ الاستخدام مجانًا
-            </Button>
+            <Link to="/signup">
+              <Button variant="cta" size="lg" className="hidden md:flex">
+                ابدأ الاستخدام مجانًا
+              </Button>
+            </Link>
             <span className="hidden md:block text-xs text-muted-foreground">
               دون الحاجة لبطاقة ائتمان
             </span>
@@ -27,10 +30,10 @@ const Header = () => {
 
           {/* Center Navigation */}
           <nav className="hidden md:flex items-center gap-8">
-            <button className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
+            <Link to="/login" className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
               <BarChart3 className="w-4 h-4" />
               <span>تسجيل الدخول</span>
-            </button>
+            </Link>
             <button className="text-muted-foreground hover:text-foreground transition-colors">
               <Globe className="w-5 h-5" />
             </button>
@@ -50,7 +53,9 @@ const Header = () => {
 
           {/* Logo - Right side for RTL */}
           <div className="flex items-center gap-3">
-            <h1 className="text-3xl md:text-4xl font-bold text-primary">دفترة</h1>
+            <Link to="/">
+              <h1 className="text-3xl md:text-4xl font-bold text-primary">دفترة</h1>
+            </Link>
           </div>
 
           {/* Mobile Menu Button */}
@@ -75,9 +80,14 @@ const Header = () => {
                   {item.label}
                 </a>
               ))}
-              <Button variant="cta" className="mt-4">
-                ابدأ الاستخدام مجانًا
-              </Button>
+              <Link to="/login" className="text-muted-foreground py-2 text-right">
+                تسجيل الدخول
+              </Link>
+              <Link to="/signup">
+                <Button variant="cta" className="mt-4 w-full">
+                  ابدأ الاستخدام مجانًا
+                </Button>
+              </Link>
             </nav>
           </div>
         )}
