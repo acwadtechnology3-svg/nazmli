@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Sparkles } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const HeroSection = () => {
   const features = [
@@ -36,9 +37,11 @@ const HeroSection = () => {
 
           {/* CTA Button */}
           <div className="animate-fade-up" style={{ animationDelay: "0.4s" }}>
-            <Button variant="cta" size="xl" className="shadow-lg hover:shadow-xl transition-all">
-              ابدأ الاستخدام مجانًا
-            </Button>
+            <Link to="/signup">
+              <Button variant="cta" size="xl" className="shadow-lg hover:shadow-xl transition-all">
+                ابدأ الاستخدام مجانًا
+              </Button>
+            </Link>
           </div>
 
           {/* Features List */}
