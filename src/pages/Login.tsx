@@ -1,22 +1,53 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import { authApi } from "@/lib/api";
+import { useToast } from "@/hooks/use-toast";
 
 const Login = () => {
+  const navigate = useNavigate();
+  const { login } = useAuth();
+  const { toast } = useToast();
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
   const [formData, setFormData] = useState({
     email: "",
     password: "",
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Frontend only - no actual login
-    console.log("Login submitted:", formData);
+    setIsLoading(true);
+
+    const { data, error } = await authApi.login({
+      ...formData,
+      rememberMe,
+    });
+
+    setIsLoading(false);
+
+    if (error) {
+      toast({
+        variant: "destructive",
+        title: "خطأ في تسجيل الدخول",
+        description: error,
+      });
+      return;
+    }
+
+    if (data) {
+      login(data.token, data.user);
+      toast({
+        title: "تم تسجيل الدخول بنجاح",
+        description: `مرحباً ${data.user.companyName}`,
+      });
+      navigate("/");
+    }
   };
 
   return (
@@ -52,6 +83,7 @@ const Login = () => {
                 }
                 className="text-right h-12 border-border focus:border-primary"
                 required
+                disabled={isLoading}
               />
             </div>
 
@@ -66,6 +98,7 @@ const Login = () => {
                 }
                 className="text-right h-12 border-border focus:border-primary pr-4 pl-12"
                 required
+                disabled={isLoading}
               />
               <button
                 type="button"
@@ -93,13 +126,25 @@ const Login = () => {
                   id="remember"
                   checked={rememberMe}
                   onCheckedChange={(checked) => setRememberMe(checked as boolean)}
+                  disabled={isLoading}
                 />
               </div>
             </div>
 
             {/* Submit Button */}
-            <Button type="submit" className="w-full h-14 text-lg bg-primary hover:bg-primary/90">
-              تسجيل الدخول
+            <Button
+              type="submit"
+              className="w-full h-14 text-lg bg-primary hover:bg-primary/90"
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="ml-2 h-5 w-5 animate-spin" />
+                  جاري تسجيل الدخول...
+                </>
+              ) : (
+                "تسجيل الدخول"
+              )}
             </Button>
           </form>
 

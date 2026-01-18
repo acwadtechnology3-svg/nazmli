@@ -1,11 +1,18 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Eye, EyeOff, ChevronDown } from "lucide-react";
+import { Eye, EyeOff, ChevronDown, Loader2 } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import { authApi } from "@/lib/api";
+import { useToast } from "@/hooks/use-toast";
 
 const SignUp = () => {
+  const navigate = useNavigate();
+  const { login } = useAuth();
+  const { toast } = useToast();
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
     companyName: "",
     email: "",
@@ -14,10 +21,39 @@ const SignUp = () => {
     password: "",
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Frontend only - no actual signup
-    console.log("Form submitted:", formData);
+    setIsLoading(true);
+
+    const { data, error, details } = await authApi.register({
+      companyName: formData.companyName,
+      email: formData.email,
+      password: formData.password,
+      phone: formData.phone || undefined,
+      countryCode: "+20",
+      subdomain: formData.subdomain || undefined,
+    });
+
+    setIsLoading(false);
+
+    if (error) {
+      const errorMessage = details?.[0]?.message || error;
+      toast({
+        variant: "destructive",
+        title: "خطأ في إنشاء الحساب",
+        description: errorMessage,
+      });
+      return;
+    }
+
+    if (data) {
+      login(data.token, data.user);
+      toast({
+        title: "تم إنشاء الحساب بنجاح",
+        description: `مرحباً ${data.user.companyName}`,
+      });
+      navigate("/");
+    }
   };
 
   return (
@@ -58,6 +94,7 @@ const SignUp = () => {
                 }
                 className="text-right h-12 border-border focus:border-accent"
                 required
+                disabled={isLoading}
               />
             </div>
 
@@ -72,6 +109,7 @@ const SignUp = () => {
                 }
                 className="text-right h-12 border-border focus:border-accent"
                 required
+                disabled={isLoading}
               />
             </div>
 
@@ -80,18 +118,19 @@ const SignUp = () => {
               <div className="flex-1">
                 <Input
                   type="tel"
-                  placeholder="رقم الجوال *"
+                  placeholder="رقم الجوال"
                   value={formData.phone}
                   onChange={(e) =>
                     setFormData({ ...formData, phone: e.target.value })
                   }
                   className="text-right h-12 border-border focus:border-accent"
-                  required
+                  disabled={isLoading}
                 />
               </div>
               <button
                 type="button"
                 className="flex items-center gap-1 px-3 h-12 border border-border rounded-md bg-background text-sm"
+                disabled={isLoading}
               >
                 <span>🇪🇬</span>
                 <span>+20</span>
@@ -106,13 +145,13 @@ const SignUp = () => {
               </span>
               <Input
                 type="text"
-                placeholder="صفحة الدخول *"
+                placeholder="صفحة الدخول"
                 value={formData.subdomain}
                 onChange={(e) =>
-                  setFormData({ ...formData, subdomain: e.target.value })
+                  setFormData({ ...formData, subdomain: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') })
                 }
                 className="text-right h-12 border-border focus:border-accent rounded-l-none flex-1"
-                required
+                disabled={isLoading}
               />
             </div>
 
@@ -120,13 +159,15 @@ const SignUp = () => {
             <div className="relative">
               <Input
                 type={showPassword ? "text" : "password"}
-                placeholder="كلمة السر *"
+                placeholder="كلمة السر * (٨ أحرف على الأقل)"
                 value={formData.password}
                 onChange={(e) =>
                   setFormData({ ...formData, password: e.target.value })
                 }
                 className="text-right h-12 border-border focus:border-accent pr-4 pl-12"
                 required
+                minLength={8}
+                disabled={isLoading}
               />
               <button
                 type="button"
@@ -142,8 +183,20 @@ const SignUp = () => {
             </div>
 
             {/* Submit Button */}
-            <Button type="submit" variant="cta" className="w-full h-14 text-lg">
-              ابدأ الاستخدام مجاناً
+            <Button
+              type="submit"
+              variant="cta"
+              className="w-full h-14 text-lg"
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="ml-2 h-5 w-5 animate-spin" />
+                  جاري إنشاء الحساب...
+                </>
+              ) : (
+                "ابدأ الاستخدام مجاناً"
+              )}
             </Button>
           </form>
 
